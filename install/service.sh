@@ -13,7 +13,10 @@ dataDir=/data/adb/$domain/${id}-data
 
 # wait til the lock screen is ready and give some bootloop grace period
 slept=false
-until [ .$(getprop init.svc.bootanim 2>/dev/null) = .stopped ]; do
+# some ROMs clear init.svc.bootanim after boot, so check sys.boot_completed as well
+until [ .$(getprop init.svc.bootanim 2>/dev/null) = .stopped ] \
+  || [ .$(getprop init.svc.bootanim 2>/dev/null)$(getprop sys.boot_completed 2>/dev/null) = .1 ]
+do
   [ -f $execDir/disable -o -f $dataDir/disable ] && exit 14
   sleep 10 && slept=true
 done
