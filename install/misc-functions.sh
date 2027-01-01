@@ -91,6 +91,9 @@ cycle_switches() {
 
       if [ "$1" = on ]; then
         not_charging || break
+      elif ${blacklisted:-false}; then
+        # write() refused this switch, so it cannot be the reason if charging happens to be off
+        flip_sw on 2>/dev/null || :
       else
         if not_charging ${2-}; then
           # set working charging switch(es)
